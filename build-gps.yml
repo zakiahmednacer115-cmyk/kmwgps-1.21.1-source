@@ -1,0 +1,25 @@
+name: Build KMW GPS
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build
+        run: |
+          unzip -oq kmwgps-1.21.1-source.zip -d work
+          cd work/kmwgps
+          bash gradlew build --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kmwgps-jar
+          path: work/kmwgps/build/libs/*.jar
+          if-no-files-found: error
